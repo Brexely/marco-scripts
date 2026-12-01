@@ -145,7 +145,7 @@ def parse_pl_file(path: str):
         try:
             df = pd.read_csv(
                 p, sep=sep, header=None, comment="#",
-                engine="python", encoding="utf-8", errors="ignore",
+                engine="python", encoding="utf-8", encoding_errors="ignore",
             )
             df = df.apply(pd.to_numeric, errors="coerce").dropna(how="all")
             df = df.dropna(axis=1, how="all")

@@ -151,7 +151,7 @@ class PDFStudio:
                 self.axs[1].plot(x_m, y_m_n, color='black', ls='--', lw=1, label=self.names["pom"].get())
             
             self.axs[1].axhline(0, color='black', lw=0.8, alpha=0.4)
-            self.axs[1].set_ylabel(f"$\Delta G(r)$ (x{amp:.0f})")
+            self.axs[1].set_ylabel(rf"$\Delta G(r)$ (x{amp:.0f})")
             self.axs[1].legend(loc='upper right')
         else:
             self.axs[1].set_visible(False)
@@ -160,7 +160,7 @@ class PDFStudio:
             ax.set_xlim(0, r_max)
             ax.grid(True, linestyle=':', alpha=0.6)
         
-        self.axs[1].set_xlabel("$r$ ($\AA$)")
+        self.axs[1].set_xlabel(r"$r$ ($\AA$)")
         self.canvas.draw()
 
 if __name__ == "__main__":

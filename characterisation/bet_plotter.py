@@ -79,10 +79,10 @@ def style_axes(ax, xlabel, ylabel):
 
 def _find_data_start(df: pd.DataFrame, keyword: str) -> Optional[int]:
     """Find row index where a column header keyword first appears."""
-    for i, row in df.iterrows():
-        for val in row.values:
-            if isinstance(val, str) and keyword.lower() in val.lower():
-                return i
+    key = keyword.lower()
+    for i, row in zip(df.index, df.itertuples(index=False)):
+        if any(isinstance(val, str) and key in val.lower() for val in row):
+            return i
     return None
 
 
@@ -116,7 +116,7 @@ def parse_micromeritics_xls(filepath: str) -> dict:
 
     # ── BET AutoFit Summary ──────────────────
     if "BET AutoFit - Summary" in xl.sheet_names:
-        df = pd.read_excel(filepath, engine="xlrd",
+        df = xl.parse(
                            sheet_name="BET AutoFit - Summary", header=None)
         for i, row in df.iterrows():
             v0 = str(row.iloc[0]).strip()
@@ -124,22 +124,22 @@ def parse_micromeritics_xls(filepath: str) -> dict:
             if "Surface Area" in v0:
                 try:
                     result["bet_ssa"] = float(str(v1).replace(",", "."))
-                except:
+                except (ValueError, TypeError):
                     pass
             elif v0 == "C":
                 try:
                     result["bet_c"] = float(str(v1).replace(",", "."))
-                except:
+                except (ValueError, TypeError):
                     pass
             elif v0 == "Rsq":
                 try:
                     result["bet_rsq"] = float(str(v1).replace(",", "."))
-                except:
+                except (ValueError, TypeError):
                     pass
 
     # Fallback to BET Tabular Report
     if result["bet_ssa"] is None and "BET Tabular Report" in xl.sheet_names:
-        df = pd.read_excel(filepath, engine="xlrd",
+        df = xl.parse(
                            sheet_name="BET Tabular Report", header=None)
         for i, row in df.iterrows():
             v0 = str(row.iloc[0]).strip()
@@ -147,17 +147,17 @@ def parse_micromeritics_xls(filepath: str) -> dict:
                 try:
                     val_str = str(row.iloc[1]).split("±")[0].strip()
                     result["bet_ssa"] = float(val_str.replace(",", "."))
-                except:
+                except (ValueError, TypeError):
                     pass
 
     # ── Isotherm ─────────────────────────────
     iso_sheet = "Isotherm Linear Plot"
     if iso_sheet in xl.sheet_names:
-        df = pd.read_excel(filepath, engine="xlrd",
+        df = xl.parse(
                            sheet_name=iso_sheet, header=None)
         hdr = _find_data_start(df, "Relative Pressure")
         if hdr is not None:
-            data = pd.read_excel(filepath, engine="xlrd",
+            data = xl.parse(
                                  sheet_name=iso_sheet, header=hdr)
             data = data.apply(pd.to_numeric, errors="coerce")
             cols = data.columns.tolist()
@@ -176,11 +176,11 @@ def parse_micromeritics_xls(filepath: str) -> dict:
 
     # ── PSD from DFT Pore Size Pore Table ────
     if "DFT Pore Size Pore Table" in xl.sheet_names:
-        df = pd.read_excel(filepath, engine="xlrd",
+        df = xl.parse(
                            sheet_name="DFT Pore Size Pore Table", header=None)
         hdr = _find_data_start(df, "Pore Width")
         if hdr is not None:
-            data = pd.read_excel(filepath, engine="xlrd",
+            data = xl.parse(
                                  sheet_name="DFT Pore Size Pore Table", header=hdr)
             data = data.apply(pd.to_numeric, errors="coerce").dropna()
             # Columns: Pore Width | Cumulative Pore Volume | Incremental Pore Volume | ...

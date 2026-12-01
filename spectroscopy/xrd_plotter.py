@@ -19,6 +19,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
+from scipy.linalg import solveh_banded, LinAlgError
 from scipy.signal import savgol_filter
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QFileDialog, QGroupBox, QCheckBox,
@@ -68,16 +69,42 @@ def style_axes(ax, xlabel, ylabel):
 # PROCESSING
 # ─────────────────────────────────────────────
 
+def _second_diff_banded(L, lam):
+    """lam * D D^T (second-difference penalty) in upper banded form for solveh_banded."""
+    ab = np.zeros((3, L))
+    ab[2] = 6.0
+    ab[2, [0, -1]] = 1.0
+    ab[2, [1, -2]] = 5.0
+    ab[1, 1:] = -4.0
+    ab[1, [1, -1]] = -2.0
+    ab[0, 2:] = 1.0
+    return lam * ab
+
+
+def _als_step(ab_penalty, w, y):
+    """Solve (W + lam D D^T) z = W y. Pentadiagonal, so O(n) with a banded solver."""
+    ab = ab_penalty.copy()
+    ab[2] += w
+    try:
+        return solveh_banded(ab, w * y, check_finite=False)
+    except LinAlgError:          # not positive definite (e.g. all weights zero)
+        L = len(y)
+        D = sparse.diags([1, -2, 1], [0, -1, -2], shape=(L, L - 2))
+        lam_DDt = ab_penalty[0, 2] * D.dot(D.T) if L > 2 else 0
+        return spsolve((sparse.diags(w, 0) + lam_DDt).tocsc(), w * y)
+
+
 def als_baseline(intensity, lam=1e6, p=0.001, n_iter=10):
     """Asymmetric Least Squares baseline-corrected signal (returns y - baseline)."""
     y = np.asarray(intensity, dtype=np.float64)
     L = len(y)
-    D = sparse.diags([1, -2, 1], [0, -1, -2], shape=(L, L - 2))
+    if L < 4:
+        return np.zeros_like(y)
+    pen = _second_diff_banded(L, lam)
     w = np.ones(L)
     baseline = y.copy()
     for _ in range(n_iter):
-        W = sparse.diags(w, 0)
-        baseline = spsolve(W + lam * D.dot(D.T), w * y)
+        baseline = _als_step(pen, w, y)
         w = p * (y > baseline) + (1 - p) * (y <= baseline)
     return y - baseline
 

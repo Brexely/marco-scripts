@@ -99,7 +99,7 @@ PALETTE       = ["#1f77b4", "#d62728", "#9467bd", "#ff7f0e",
 # Labels that mean "nothing applied": marked with a line but not shaded.
 NEUTRAL       = {"off", "ocp", "open", "open circuit", "stop", "end"}
 
-_trapz = getattr(np, "trapezoid", None) or np.trapz
+_trapz = np.trapezoid
 
 
 def fmt_ppm(x):
@@ -182,6 +182,8 @@ class Plotter:
         self.t0 = None
         self.n_rows = 0
         self.stop = False
+        self._line = None        # persistent trace, updated with set_data
+        self._deco = []          # marks / baselines, rebuilt every frame
 
         self.csv_file = open(self.outfile, "w", newline="")
         self.writer = csv.writer(self.csv_file)
@@ -435,19 +437,27 @@ class Plotter:
         if len(xs) < 2:
             return
 
-        ax.cla()
-        ax.set_ylabel("CO$_2$ concentration (ppm)", labelpad=4)
-        ax.set_xlabel("Time (s)", labelpad=4)
-        ax.tick_params(which="both", top=False, right=False)
-        ax.plot(xs, ys, color=LINE_COLOR, linewidth=1.0, zorder=3)
+        # Keep the axes and the (up to 50k-point) trace between frames; only the
+        # few decoration artists are recreated. Much cheaper than ax.cla().
+        if self._line is None or self._line.axes is not ax:
+            ax.cla()
+            ax.set_ylabel("CO$_2$ concentration (ppm)", labelpad=4)
+            ax.set_xlabel("Time (s)", labelpad=4)
+            ax.tick_params(which="both", top=False, right=False)
+            (self._line,) = ax.plot([], [], color=LINE_COLOR, linewidth=1.0, zorder=3)
+            self._deco = []
+        self._line.set_data(xs, ys)
+        for artist in self._deco:
+            artist.remove()
+        deco = self._deco = []
 
         for i, (when, value) in enumerate(baselines):
             if value is None:
                 continue
             start = xs[0] if i == 0 else when
             end = baselines[i + 1][0] if i + 1 < len(baselines) else xs[-1]
-            ax.hlines(value, start, end, color="#555555", linewidth=0.7,
-                      linestyle=":", zorder=2)
+            deco.append(ax.hlines(value, start, end, color="#555555", linewidth=0.7,
+                                  linestyle=":", zorder=2))
 
         colors = {}
         for ev in marks:
@@ -457,16 +467,19 @@ class Plotter:
         for i, ev in enumerate(marks):
             col = colors[ev["label"]]
             end = marks[i + 1]["elapsed"] if i + 1 < len(marks) else xs[-1]
-            ax.axvline(ev["elapsed"], color=col, linewidth=0.8, linestyle="--",
-                       alpha=0.8, zorder=4)
+            deco.append(ax.axvline(ev["elapsed"], color=col, linewidth=0.8,
+                                   linestyle="--", alpha=0.8, zorder=4))
             if ev["label"].lower() not in NEUTRAL and end > ev["elapsed"]:
-                ax.axvspan(ev["elapsed"], end, color=col, alpha=0.08, zorder=1)
-            ax.text(ev["elapsed"], 0.99, f" {ev['label']}", transform=trans,
-                    rotation=90, va="top", ha="left", fontsize=6.5, color=col,
-                    zorder=5, clip_on=True)
+                deco.append(ax.axvspan(ev["elapsed"], end, color=col, alpha=0.08,
+                                       zorder=1))
+            deco.append(ax.text(ev["elapsed"], 0.99, f" {ev['label']}", transform=trans,
+                                rotation=90, va="top", ha="left", fontsize=6.5,
+                                color=col, zorder=5, clip_on=True))
             if ev["ppm"] is not None:
-                ax.plot(ev["elapsed"], ev["ppm"], marker="o", color=col,
-                        markersize=3.5, zorder=6)
+                deco.extend(ax.plot(ev["elapsed"], ev["ppm"], marker="o", color=col,
+                                    markersize=3.5, zorder=6))
+        ax.relim()
+        ax.autoscale_view()
 
     # ---- shutdown ------------------------------------------------------------
     def close(self):

@@ -1,4 +1,4 @@
-﻿import os
+import os
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -11,9 +11,10 @@ from tkinter import filedialog, messagebox, colorchooser
 import tkinter.simpledialog
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
+from scipy.linalg import solveh_banded, LinAlgError
 
 # np.trapz was renamed to np.trapezoid in newer NumPy; support both.
-_trapz = getattr(np, "trapezoid", None) or np.trapz
+_trapz = np.trapezoid
 
 UNIWIEN_COLORS = [
     "#002147", "#005F83", "#4E7AB1", "#8FB339",
@@ -29,6 +30,31 @@ SINGLE_W_MM, DOUBLE_W_MM, DEFAULT_H_MM = 85, 170, 65
 PPM_COL = "co2_ppm_plot"
 
 
+def _second_diff_banded(L, lam):
+    """lam * D D^T (second-difference penalty) in upper banded form for solveh_banded."""
+    ab = np.zeros((3, L))
+    ab[2] = 6.0
+    ab[2, [0, -1]] = 1.0
+    ab[2, [1, -2]] = 5.0
+    ab[1, 1:] = -4.0
+    ab[1, [1, -1]] = -2.0
+    ab[0, 2:] = 1.0
+    return lam * ab
+
+
+def _als_step(ab_penalty, w, y):
+    """Solve (W + lam D D^T) z = W y. Pentadiagonal, so O(n) with a banded solver."""
+    ab = ab_penalty.copy()
+    ab[2] += w
+    try:
+        return solveh_banded(ab, w * y, check_finite=False)
+    except LinAlgError:          # not positive definite (e.g. all weights zero)
+        L = len(y)
+        D = sparse.diags([1, -2, 1], [0, -1, -2], shape=(L, L - 2))
+        lam_DDt = ab_penalty[0, 2] * D.dot(D.T) if L > 2 else 0
+        return spsolve((sparse.diags(w, 0) + lam_DDt).tocsc(), w * y)
+
+
 # ── baseline correction ──────────────────────────────────────────────────
 def als_baseline(y, lam=1e5, p=0.01, niter=10):
     """
@@ -39,17 +65,13 @@ def als_baseline(y, lam=1e5, p=0.01, niter=10):
     """
     y = np.asarray(y, dtype=float)
     L = len(y)
-    if L < 3:
+    if L < 4:
         return y.copy()
-    D = sparse.diags([1, -2, 1], [0, -1, -2], shape=(L, L - 2))
-    D = lam * D.dot(D.transpose())
+    pen = _second_diff_banded(L, lam)
     w = np.ones(L)
-    W = sparse.spdiags(w, 0, L, L)
     z = y.copy()
     for _ in range(niter):
-        W.setdiag(w)
-        Z = W + D
-        z = spsolve(Z.tocsc(), w * y)
+        z = _als_step(pen, w, y)
         w = p * (y > z) + (1 - p) * (y < z)
     return z
 
@@ -294,10 +316,26 @@ class PlotterS8(tk.Tk):
         self._rebuild_list()
 
     # ── data loading ─────────────────────────────────────────────────────
-    def _load(self, entry):
-        df = pd.read_csv(entry["path"])
-        df["timestamp"] = pd.to_datetime(df["timestamp"])
+    def _read_raw(self, path):
+        """Parse a logger CSV once; re-read only if the file changed on disk."""
+        cache = self.__dict__.setdefault("_raw_cache", {})
+        mtime = os.path.getmtime(path)
+        hit = cache.get(path)
+        if hit is not None and hit[0] == mtime:
+            return hit[1].copy()
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            has_header_comments = fh.read(1) == "#"
+        # CO2METER MX200 logs start with "# ..." lines and call the column time_iso
+        df = pd.read_csv(path, comment="#" if has_header_comments else None)
+        if "timestamp" not in df.columns and "time_iso" in df.columns:
+            df = df.rename(columns={"time_iso": "timestamp"})
+        df["timestamp"] = pd.to_datetime(df["timestamp"], format="ISO8601")
         df["elapsed_min"] = (df["timestamp"] - df["timestamp"].iloc[0]).dt.total_seconds() / 60.0
+        cache[path] = (mtime, df)
+        return df.copy()
+
+    def _load(self, entry):
+        df = self._read_raw(entry["path"])
 
         # --- Pick the correct ppm column -----------------------------------
         # The S88 already outputs true ppm over serial; "raw_uint16" in the
