@@ -1,0 +1,20 @@
+# Core
+numpy>=2.0
+pandas>=2.2
+matplotlib>=3.9
+scipy>=1.13
+PyQt6>=6.7
+
+# Used by individual tools
+pyserial>=3.5        # co2_sensors: K33 / S8 serial loggers, serial_sniffer
+requests>=2.32       # co2_sensors/esp32_s8_plotter.py (ESPEasy JSON)
+Pillow>=10.4         # microscopy
+opencv-python>=4.10  # microscopy/sem_scalebar.py
+openpyxl>=3.1        # Excel export
+xlrd>=2.0            # characterisation/bet_plotter.py (Micromeritics .xls)
+ase>=3.23            # pdf_analysis/xyz_to_cif.py
+
+# Optional
+# opusFC             # Bruker OPUS binary files in the FTIR plotters
+# ftd2xx             # FTDI direct access in senseair_logger.py
+# pyinstaller        # building co2_sensors/esp32_s8_plotter.spec

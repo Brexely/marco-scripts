@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['ESP32.py'],
+    ['esp32_s8_plotter.py'],
     pathex=[],
     binaries=[],
     datas=[],
