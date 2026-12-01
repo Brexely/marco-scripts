@@ -8,14 +8,14 @@ import sys
 import re
 import numpy as np
 import matplotlib
-matplotlib.use('Qt5Agg')
+matplotlib.use('QtAgg')
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
 from pathlib import Path
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QListWidget, QListWidgetItem, QFileDialog,
     QGroupBox, QComboBox, QSplitter, QTabWidget, QCheckBox,
@@ -23,8 +23,8 @@ from PyQt5.QtWidgets import (
     QMessageBox, QLineEdit, QScrollArea, QFrame, QRadioButton,
     QButtonGroup, QSizePolicy
 )
-from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from PyQt5.QtGui import QFont, QColor
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QFont, QColor
 
 # ─────────────────────────────────────────────
 # WILEY rcParams (85 mm column, Arial 7–8 pt)
@@ -366,7 +366,7 @@ class MplCanvas(FigureCanvas):
         self.axes = self.fig.add_subplot(111)
         super().__init__(self.fig)
         self.setParent(parent)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def clear(self):
         self.fig.clear()
@@ -424,7 +424,7 @@ class CVApp(QMainWindow):
         eb_layout.addWidget(self.filter_edit)
 
         self.exp_list = QListWidget()
-        self.exp_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.exp_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.exp_list.setAlternatingRowColors(True)
         eb_layout.addWidget(self.exp_list)
 
@@ -996,7 +996,7 @@ def main():
     app.setFont(font)
     win = CVApp()
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":

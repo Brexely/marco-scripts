@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 from scipy.signal import savgol_filter
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QWidget, QFileDialog, QGroupBox, QCheckBox,
     QLineEdit, QPushButton, QHBoxLayout, QVBoxLayout,
     QRadioButton, QListWidget, QLabel, QMessageBox, QAbstractItemView,
@@ -170,7 +170,7 @@ class XRDPlotter(QWidget):
         fl = QVBoxLayout(file_grp)
 
         self.list_widget = QListWidget()
-        self.list_widget.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.list_widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         fl.addWidget(self.list_widget)
 
         btn_row = QHBoxLayout()
@@ -400,4 +400,4 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     win = XRDPlotter()
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

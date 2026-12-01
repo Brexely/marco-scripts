@@ -1,7 +1,7 @@
 """
 TGA Data Plotter — Wiley Style
 ================================
-- PyQt5 GUI
+- PyQt6 GUI
 - Normalizes weight to 100°C baseline
 - Wiley Small Graphic style (90x90 mm single panel)
 - Annotates final weight loss % on each trace
@@ -17,7 +17,7 @@ from pathlib import Path
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QFileDialog,
     QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QMessageBox, QPushButton, QVBoxLayout, QWidget
@@ -161,7 +161,7 @@ class TGAPlotter(QWidget):
         fg = QGroupBox("Files")
         fl = QVBoxLayout(fg)
         self.list_widget = QListWidget()
-        self.list_widget.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.list_widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         fl.addWidget(self.list_widget)
         br = QHBoxLayout()
         add_btn = QPushButton("Add Files")
@@ -325,4 +325,4 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     win = TGAPlotter()
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

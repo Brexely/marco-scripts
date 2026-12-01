@@ -1,5 +1,5 @@
 """
-Base Spectroscopy Plotter — Shared PyQt5 Framework
+Base Spectroscopy Plotter — Shared PyQt6 Framework
 ===================================================
 Provides common functionality for spectroscopy analysis tools:
 - File list management with drag-drop reordering
@@ -16,12 +16,12 @@ from typing import List, Dict, Optional, Tuple, Callable
 import numpy as np
 
 import matplotlib.pyplot as plt
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QFileDialog, QListWidget,
     QVBoxLayout, QPushButton, QWidget, QHBoxLayout,
     QInputDialog, QMessageBox, QGroupBox, QColorDialog,
 )
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import Qt
 
 from wiley_export import (
     apply_wiley_style, save_figure, export_dialog_qt,
@@ -89,7 +89,7 @@ class BaseSpectroscopyPlotter(QMainWindow):
 
         # File list with drag-drop
         self.list_widget = QListWidget()
-        self.list_widget.setDragDropMode(QListWidget.InternalMove)
+        self.list_widget.setDragDropMode(QListWidget.DragDropMode.InternalMove)
         self.list_widget.model().rowsMoved.connect(self._reorder_files)
         root.addWidget(self.list_widget)
 
@@ -266,7 +266,7 @@ class StackedPlotter(BaseSpectroscopyPlotter):
 
     def _build_options(self, layout) -> None:
         """Add stack offset option."""
-        from PyQt5.QtWidgets import QLineEdit, QLabel
+        from PyQt6.QtWidgets import QLineEdit, QLabel
 
         grp = QGroupBox("Stack Options")
         grp_layout = QVBoxLayout(grp)

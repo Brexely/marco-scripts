@@ -10,24 +10,24 @@ Usage:
     python co2_trace_plotter.py [file1.csv file2.csv ...]
 
 Dependencies:
-    pip install pandas matplotlib PyQt5
+    pip install pandas matplotlib PyQt6
 """
 
 import sys
 import os
 import pandas as pd
 import matplotlib
-matplotlib.use("Qt5Agg")
+matplotlib.use("QtAgg")
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg, NavigationToolbar2QT
-from PyQt5.QtWidgets import (
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
+from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QListWidget, QListWidgetItem, QFileDialog, QLabel,
     QSplitter, QCheckBox, QGroupBox, QComboBox, QDoubleSpinBox,
     QSpinBox, QMessageBox, QFrame
 )
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QFont
 
 # ── Wiley single-column style ──────────────────────────────────────────────
 WILEY = {
@@ -137,7 +137,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         root = QHBoxLayout(central)
 
-        splitter = QSplitter(Qt.Horizontal)
+        splitter = QSplitter(Qt.Orientation.Horizontal)
         root.addWidget(splitter)
 
         # ── Left panel ──────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ class MainWindow(QMainWindow):
 
         lv.addWidget(QLabel("<b>Loaded files</b>"))
         self.file_list = QListWidget()
-        self.file_list.setSelectionMode(QListWidget.MultiSelection)
+        self.file_list.setSelectionMode(QListWidget.SelectionMode.MultiSelection)
         self.file_list.setToolTip("Select files to plot (Ctrl+click for multi-select)")
         lv.addWidget(self.file_list)
 
@@ -202,7 +202,7 @@ class MainWindow(QMainWindow):
         lv.addWidget(self._hsep())
 
         btn_plot = QPushButton("▶  Plot selected")
-        btn_plot.setFont(QFont("Arial", 9, QFont.Bold))
+        btn_plot.setFont(QFont("Arial", 9, QFont.Weight.Bold))
         btn_plot.clicked.connect(self.plot)
         lv.addWidget(btn_plot)
 
@@ -231,8 +231,8 @@ class MainWindow(QMainWindow):
 
     def _hsep(self):
         line = QFrame()
-        line.setFrameShape(QFrame.HLine)
-        line.setFrameShadow(QFrame.Sunken)
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setFrameShadow(QFrame.Shadow.Sunken)
         return line
 
     def _load_paths(self, paths):
@@ -244,7 +244,7 @@ class MainWindow(QMainWindow):
                 self.files[p] = df
                 label = os.path.basename(p)
                 item = QListWidgetItem(label)
-                item.setData(Qt.UserRole, p)
+                item.setData(Qt.ItemDataRole.UserRole, p)
                 item.setSelected(True)
                 self.file_list.addItem(item)
             except Exception as e:
@@ -260,7 +260,7 @@ class MainWindow(QMainWindow):
 
     def remove_files(self):
         for item in self.file_list.selectedItems():
-            path = item.data(Qt.UserRole)
+            path = item.data(Qt.ItemDataRole.UserRole)
             self.files.pop(path, None)
             self.file_list.takeItem(self.file_list.row(item))
 
@@ -279,7 +279,7 @@ class MainWindow(QMainWindow):
             return
         datasets = []
         for item in selected:
-            path = item.data(Qt.UserRole)
+            path = item.data(Qt.ItemDataRole.UserRole)
             datasets.append((item.text(), self.files[path]))
         self.canvas.redraw(datasets, self._get_options())
 
@@ -302,7 +302,7 @@ def main():
     preloaded = sys.argv[1:] if len(sys.argv) > 1 else []
     win = MainWindow(preloaded=preloaded)
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":

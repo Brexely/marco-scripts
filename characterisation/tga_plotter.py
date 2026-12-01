@@ -11,7 +11,7 @@ TGA Data Plotter — Wiley Style (TRIOS / flat-export edition)
        "Operator", "rundate", "Sample name", "proceduresegments".
   Both use tab separation and comma decimals ('42,596' -> 42.596).
   Falls back to a plain two-column CSV/whitespace parser otherwise.
-- PyQt5 GUI with embedded matplotlib canvas (interactive).
+- PyQt6 GUI with embedded matplotlib canvas (interactive).
 - X-axis: Time (min) or Temperature (°C).
 - Y-axis: Weight (%) (TRIOS-normalized), Weight (mg),
   or re-normalized to 100% at a user-defined x-position.
@@ -31,16 +31,16 @@ import sys
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Qt5Agg")
+matplotlib.use("QtAgg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.backends.backend_qt5agg import (
+from matplotlib.backends.backend_qtagg import (
     FigureCanvasQTAgg as FigureCanvas,
     NavigationToolbar2QT as NavigationToolbar,
 )
 from matplotlib.figure import Figure
 from matplotlib.widgets import SpanSelector
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog,
     QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QMessageBox, QPushButton, QTextEdit, QVBoxLayout, QWidget
@@ -487,7 +487,7 @@ class TGAPlotter(QWidget):
         fg = QGroupBox("Files")
         fl = QVBoxLayout(fg)
         self.list_widget = QListWidget()
-        self.list_widget.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.list_widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         fl.addWidget(self.list_widget)
         br = QHBoxLayout()
         add_btn = QPushButton("Add Files")
@@ -615,7 +615,7 @@ class TGAPlotter(QWidget):
         sl = QVBoxLayout(sg)
         self.summary_text = QTextEdit()
         self.summary_text.setReadOnly(True)
-        self.summary_text.setLineWrapMode(QTextEdit.WidgetWidth)
+        self.summary_text.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
         sl.addWidget(self.summary_text)
         sg.setFixedWidth(280)
         root.addWidget(sg, 0)
@@ -997,4 +997,4 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     win = TGAPlotter()
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

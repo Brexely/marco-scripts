@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 import matplotlib
 import matplotlib.pyplot as plt
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QGroupBox, QMessageBox,
     QFileDialog, QListWidget, QLabel, QAbstractItemView,
@@ -224,7 +224,7 @@ class BETPlotter(QWidget):
         fg = QGroupBox("Files (.XLS from MicroActive)")
         fl = QVBoxLayout(fg)
         self.list_widget = QListWidget()
-        self.list_widget.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.list_widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         fl.addWidget(self.list_widget)
         br = QHBoxLayout()
         add_btn = QPushButton("Add Files")
@@ -260,7 +260,7 @@ class BETPlotter(QWidget):
         self.double_x_cb.setChecked(True)
         ol.addWidget(self.double_x_cb)
 
-        from PyQt5.QtWidgets import QLineEdit
+        from PyQt6.QtWidgets import QLineEdit
         self.psd_xmax_input = QLineEdit("50")
         ol.addWidget(QLabel("PSD x-axis max (Å):"))
         ol.addWidget(self.psd_xmax_input)
@@ -421,4 +421,4 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     win = BETPlotter()
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

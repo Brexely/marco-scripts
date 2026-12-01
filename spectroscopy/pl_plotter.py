@@ -23,7 +23,7 @@ import pandas as pd
 import matplotlib
 import matplotlib.pyplot as plt
 from scipy.signal import savgol_filter
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QWidget, QFileDialog, QGroupBox, QCheckBox,
     QLineEdit, QPushButton, QHBoxLayout, QVBoxLayout, QRadioButton,
     QListWidget, QLabel, QMessageBox, QAbstractItemView, QInputDialog,
@@ -188,8 +188,8 @@ class PLPlotter(QWidget):
         fl = QVBoxLayout(file_grp)
 
         self.list_widget = QListWidget()
-        self.list_widget.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.list_widget.setDragDropMode(QAbstractItemView.InternalMove)
+        self.list_widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.list_widget.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
         self.list_widget.itemDoubleClicked.connect(self._rename_item)
         fl.addWidget(self.list_widget)
 
@@ -405,4 +405,4 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     win = PLPlotter()
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

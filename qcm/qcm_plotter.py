@@ -3,13 +3,13 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout,
     QPushButton, QFileDialog, QListWidget, QListWidgetItem,
     QHBoxLayout, QLabel
 )
 
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
 
@@ -212,4 +212,4 @@ if __name__ == "__main__":
     window = QCMViewer()
     window.show()
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

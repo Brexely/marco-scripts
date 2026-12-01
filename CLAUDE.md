@@ -10,8 +10,8 @@ This is a scientific data analysis and visualization codebase for materials scie
 
 ### Core Pattern
 Each analysis tool follows a consistent architecture:
-- **GUI Framework**: PyQt5 (`QMainWindow`) or tkinter (`Tk`/`Toplevel`)
-- **Plotting**: Matplotlib with embedded canvas (`FigureCanvasTkAgg` for tkinter, native `plt.subplots` for PyQt5)
+- **GUI Framework**: PyQt6 (`QMainWindow`) or tkinter (`Tk`/`Toplevel`)
+- **Plotting**: Matplotlib with embedded canvas (`FigureCanvasTkAgg` for tkinter, native `plt.subplots` for PyQt6)
 - **Data Processing**: Pandas for CSV parsing, NumPy for numerical operations, SciPy for signal processing
 - **Export**: Wiley-compliant figure export (600 DPI, single/double column, PDF+TIFF)
 
@@ -47,31 +47,36 @@ DEFAULT_H_MM = 65  # 65 mm default height
 
 ### File Organization
 
+Scripts are grouped by technique; see README.md for the full list.
+
 | File | Technique | Framework | Key Features |
 |------|-----------|-----------|--------------|
-| `converter.py` | FTIR | PyQt5 | OPUS binary support, chemical formula subscripting |
-| `XRD Plotter` | XRD | PyQt5 | ALS baseline, Savitzky-Golay, 3D plots, stacked/overlap modes |
-| `UV` | UV-Vis/DRS | tkinter | Kubelka-Munk conversions, AQE overlay on secondary axis |
-| `DRS plot` | UV-Vis/DRS | tkinter | Same as UV but tkinter-based (legacy) |
-| `PL Plot` | Photoluminescence | PyQt5 | Wavelength auto-conversion (m→nm) |
-| `Tauc` | Band gap analysis | tkinter | Tauc plot fitting (direct/indirect), manual fit range |
-| `PDF Plotter.py` | Pair distribution | tkinter | Pristine/doped subtraction, difference amplification |
-| `Flow` | Photocatalysis H2 | tkinter | Peak integration with interactive baseline correction |
-| `Scripts for CO2/ESP32.py` | CO2 sensor | matplotlib | Real-time HTTP polling from ESP32, event marking |
+| `spectroscopy/ftir_plotter.py` | FTIR | PyQt6 | OPUS binary support, chemical formula subscripting |
+| `spectroscopy/xrd_plotter.py` | XRD | PyQt6 | ALS baseline, Savitzky-Golay, 3D plots, stacked/overlap modes |
+| `spectroscopy/uv_vis_converter.py` | UV-Vis/DRS | tkinter | Kubelka-Munk conversions, AQE overlay on secondary axis |
+| `spectroscopy/drs_plotter.py` | UV-Vis/DRS | tkinter | Same as UV but tkinter-based (legacy) |
+| `spectroscopy/pl_plotter.py` | Photoluminescence | PyQt6 | Wavelength auto-conversion (m→nm) |
+| `spectroscopy/tauc_plotter.py` | Band gap analysis | tkinter | Tauc plot fitting (direct/indirect), manual fit range |
+| `pdf_analysis/pdf_studio.py` | Pair distribution | tkinter | Pristine/doped subtraction, difference amplification |
+| `co2_sensors/flow_peak_integration.py` | Photocatalysis H2 | tkinter | Peak integration with interactive baseline correction |
+| `co2_sensors/esp32_s8_plotter.py` | CO2 sensor | matplotlib | Real-time HTTP polling from ESP32, event marking |
+
+Shared helpers live in `common/` (`wiley_export.py`, `wiley_style.py`, `base_plotter.py`).
+Scripts in other folders that import them add `common/` to `sys.path` at the top.
 
 ### Data Format Handling
 
-**FTIR** (`converter.py`):
+**FTIR** (`spectroscopy/ftir_plotter.py`):
 - OPUS binary files (`.0`, `.spc`) via `opusFC` library
 - Plain text two-column files (wavenumber vs intensity)
 - Convention: x-axis displayed high→low (reversed)
 
-**XRD** (`XRD Plotter`):
+**XRD** (`spectroscopy/xrd_plotter.py`):
 - Rigaku `.csv` with `[Scan points]` header section
 - `.xy`, `.xye`, `.dat`, `.txt` (whitespace-separated)
 - `.tsv` (tab-separated)
 
-**UV-Vis/DRS** (`UV`, `DRS plot`):
+**UV-Vis/DRS** (`spectroscopy/uv_vis_converter.py`, `spectroscopy/drs_plotter.py`):
 - CSV with various delimiters (`;`, `\t`, `,`)
 - Common format: skip 19 header rows, semicolon delimiter, comma decimal separator
 - Auto-detection of reflectance vs absorbance mode
@@ -98,7 +103,7 @@ from scipy.signal import savgol_filter
 savgol_filter(intensity, window_length=wl, polyorder=po)
 ```
 
-**Peak Detection** (`Flow`):
+**Peak Detection** (`co2_sensors/flow_peak_integration.py`):
 ```python
 from scipy.signal import find_peaks
 find_peaks(y, height=threshold, distance=min_distance, prominence=prominence)
@@ -106,7 +111,7 @@ find_peaks(y, height=threshold, distance=min_distance, prominence=prominence)
 
 ### GUI Patterns
 
-**PyQt5 Pattern** (converter.py, XRD Plotter, PL Plot):
+**PyQt6 Pattern** (ftir_plotter, xrd_plotter, pl_plotter):
 ```python
 class Plotter(QMainWindow):
     def __init__(self):
@@ -120,7 +125,7 @@ class Plotter(QMainWindow):
         # QGroupBox for control sections
 ```
 
-**Tkinter Pattern** (Flow, Tauc, PDF Plotter):
+**Tkinter Pattern** (flow_peak_integration, tauc_plotter, pdf_studio):
 ```python
 class App(tk.Tk):  # or Toplevel
     def __init__(self):
@@ -132,12 +137,12 @@ class App(tk.Tk):  # or Toplevel
 
 ### Key Interactions
 
-**File List Management** (all PyQt5 tools):
-- Drag-drop reordering: `list_widget.setDragDropMode(QListWidget.InternalMove)`
+**File List Management** (all PyQt6 tools):
+- Drag-drop reordering: `list_widget.setDragDropMode(QListWidget.DragDropMode.InternalMove)`
 - Color assignment: cycles through `UNIWIEN_COLORS`
 - Label editing: `QInputDialog.getText()` for custom legend entries
 
-**Interactive Peak Editing** (`Flow`):
+**Interactive Peak Editing** (`co2_sensors/flow_peak_integration.py`):
 - Arrow keys: adjust peak boundaries (←→ left, ↑→ right)
 - Enter: confirm peak and calculate integration
 - n/p: next/previous peak
@@ -151,44 +156,24 @@ class App(tk.Tk):  # or Toplevel
 
 ## Running the Applications
 
-All scripts are standalone executables. No build step required.
+All scripts are standalone. Install dependencies with `pip install -r requirements.txt`.
 
 ```bash
-# FTIR plotter
-python converter.py
-
-# XRD plotter
-python "XRD Plotter"
-
-# UV-Vis/DRS (tkinter version)
-python UV
-
-# Photoluminescence
-python "PL Plot"
-
-# Band gap analysis
-python Tauc
-
-# PDF analysis
-python "PDF Plotter.py"
-
-# Photocatalysis flow analysis
-python Flow
-
-# CO2 monitor (requires ESP32 on network)
-python "Scripts for CO2/ESP32.py"
+python spectroscopy/ftir_plotter.py
+python spectroscopy/xrd_plotter.py
+python spectroscopy/uv_vis_converter.py
+python spectroscopy/pl_plotter.py
+python spectroscopy/tauc_plotter.py
+python pdf_analysis/pdf_studio.py
+python co2_sensors/flow_peak_integration.py
+python co2_sensors/esp32_s8_plotter.py     # requires ESP32 on network
 ```
 
 ### Building Executables
 
-PyInstaller spec files provided for some tools (e.g., `ESP32.spec`):
-
 ```bash
-# One-file executable (keep console for logs)
-pyinstaller --onefile "Scripts for CO2/ESP32.py"
-
-# Or using spec file
-pyinstaller ESP32.spec
+cd co2_sensors
+pyinstaller esp32_s8_plotter.spec
 ```
 
 ## Dependencies
@@ -196,7 +181,7 @@ pyinstaller ESP32.spec
 Core stack:
 ```
 numpy, pandas, matplotlib, scipy
-PyQt5 (for newer tools)
+PyQt6 (for newer tools)
 tkinter (usually built-in)
 opusFC (for FTIR OPUS files)
 requests (for ESP32 CO2 monitor)
@@ -211,11 +196,11 @@ pyinstaller (for building .exe)
 
 ### Adding a New Spectroscopy Tool
 
-1. Copy `converter.py` (PyQt5) or `UV` (tkinter) as template
+1. Copy `spectroscopy/ftir_plotter.py` (PyQt6) or `spectroscopy/uv_vis_converter.py` (tkinter) as template
 2. Update `parse_data_file()` for your file format
 3. Keep `apply_wiley_style()` and `save_figure()` for export compliance
 4. Use `UNIWIEN_COLORS` for color cycling
-5. Implement drag-drop file reordering if using PyQt5
+5. Implement drag-drop file reordering if using PyQt6
 
 ### Adding New Data Format Support
 
@@ -236,6 +221,6 @@ For publication-ready figures:
 ## Notes
 
 - This is research code, not production software. Each tool evolved independently.
-- Some duplicate code exists between files (Wiley export utils are inlined in each file rather than shared module).
-- CO2 monitor (`ESP32.py`) requires connection to ESP32 WiFi network (192.168.4.x) and polls HTTP endpoint at `192.168.4.1/json`.
-- `Flow` and `Flow Long term` include interactive peak integration with keyboard controls documented in the code.
+- Some duplicate code exists between files: several tools still inline their own Wiley helpers instead of using `common/`.
+- CO2 monitor (`co2_sensors/esp32_s8_plotter.py`) requires connection to ESP32 WiFi network (192.168.4.x) and polls HTTP endpoint at `192.168.4.1/json`.
+- `co2_sensors/flow_peak_integration.py` and `flow_long_term.py` include interactive peak integration with keyboard controls documented in the code.

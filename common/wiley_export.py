@@ -19,10 +19,10 @@ from typing import List, Tuple, Optional
 
 import numpy as np
 
-# Force Qt5Agg backend BEFORE importing pyplot
+# Force QtAgg backend BEFORE importing pyplot
 # This ensures matplotlib integrates with Qt event loop properly
 import matplotlib
-matplotlib.use('Qt5Agg')
+matplotlib.use('QtAgg')
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
@@ -281,8 +281,8 @@ def export_dialog_tk(fig: plt.Figure, out_dir: Optional[str] = None) -> Optional
 
 
 def export_dialog_qt(fig: plt.Figure, out_dir: Optional[str] = None) -> Optional[List[Path]]:
-    """PyQt5 export dialog."""
-    from PyQt5.QtWidgets import QInputDialog, QFileDialog, QMessageBox
+    """PyQt6 export dialog."""
+    from PyQt6.QtWidgets import QInputDialog, QFileDialog, QMessageBox
 
     fig_num, ok = QInputDialog.getText(
         None, "Figure Number",
@@ -295,13 +295,13 @@ def export_dialog_qt(fig: plt.Figure, out_dir: Optional[str] = None) -> Optional
         None, "Column Width",
         "Single-column (85 mm)?\n\nNo → double-column (170 mm)",
     )
-    column = "single" if col_reply == QMessageBox.Yes else "double"
+    column = "single" if col_reply == QMessageBox.StandardButton.Yes else "double"
 
     dpi_reply = QMessageBox.question(
         None, "Resolution",
         "Draft quality (300 dpi)?\n\nNo → final submission (600 dpi)",
     )
-    dpi = 300 if dpi_reply == QMessageBox.Yes else 600
+    dpi = 300 if dpi_reply == QMessageBox.StandardButton.Yes else 600
 
     if out_dir is None:
         out_dir = QFileDialog.getExistingDirectory(None, "Choose export folder")
@@ -411,7 +411,7 @@ def add_inline_labels(
 
     # Check if we're in a Qt application
     try:
-        from PyQt5.QtWidgets import QApplication
+        from PyQt6.QtWidgets import QApplication
         app = QApplication.instance()
         if app is not None:
             # We're inside a Qt app - use non-blocking show

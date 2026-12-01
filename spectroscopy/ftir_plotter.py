@@ -23,14 +23,14 @@ from typing import Optional, Tuple
 
 import numpy as np
 import matplotlib
-matplotlib.use('Qt5Agg')
+matplotlib.use('QtAgg')
 import matplotlib.pyplot as plt
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QPushButton, QCheckBox,
     QGroupBox, QMessageBox, QFileDialog, QListWidget, QLabel,
     QHBoxLayout, QAbstractItemView, QInputDialog, QColorDialog
 )
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import Qt
 
 # ──────────────────────────────────────────────────────────────────────────────
 # WILEY STYLE
@@ -200,8 +200,8 @@ class FTIRPlotter(QWidget):
         fl = QVBoxLayout(file_grp)
 
         self.list_widget = QListWidget()
-        self.list_widget.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.list_widget.setDragDropMode(QListWidget.InternalMove)
+        self.list_widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.list_widget.setDragDropMode(QListWidget.DragDropMode.InternalMove)
         fl.addWidget(self.list_widget)
 
         btn_row = QHBoxLayout()
@@ -463,13 +463,13 @@ class FTIRPlotter(QWidget):
             self, "Column Width",
             "Single-column (85 mm)?\n\nNo → double-column (170 mm)",
         )
-        column = "single" if col_reply == QMessageBox.Yes else "double"
+        column = "single" if col_reply == QMessageBox.StandardButton.Yes else "double"
 
         dpi_reply = QMessageBox.question(
             self, "Resolution",
             "Draft quality (300 dpi)?\n\nNo → final submission (600 dpi)",
         )
-        dpi = 300 if dpi_reply == QMessageBox.Yes else 600
+        dpi = 300 if dpi_reply == QMessageBox.StandardButton.Yes else 600
 
         out_dir = QFileDialog.getExistingDirectory(self, "Choose export folder")
         if not out_dir:
@@ -498,4 +498,4 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     win = FTIRPlotter()
     win.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
